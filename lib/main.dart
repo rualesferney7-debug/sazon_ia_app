@@ -46,7 +46,7 @@ class MyApp extends StatelessWidget {
         '/registro':        (context) => const RegistroScreen(),
         '/home':            (context) => const MainScreen(),
         '/loading':         (context) => const LoadingScreen(),
-        '/lista_recetas':   (context) => const ListaRecetasScreen(),
+        '/lista_recetas':   (context) => const ListaRecetasScreen(recetas: [],),
         '/receta_detalle':  (context) => const RecetaDetalleScreen(),
       },
     );

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../services/gemini_service.dart';
 import '../models/receta_model.dart';
+// ¡IMPORTANTE! Asegúrate de importar la pantalla de destino
+import 'lista_recetas_screen.dart'; 
 
 class LoadingScreen extends StatefulWidget {
   const LoadingScreen({super.key});
@@ -16,41 +18,35 @@ class _LoadingScreenState extends State<LoadingScreen> {
   @override
   void initState() {
     super.initState();
-    // Se ejecuta después de que el widget ya está en pantalla
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _generarYNavegar();
     });
   }
 
   Future<void> _generarYNavegar() async {
-    // Recibe los argumentos que mandó el home con Navigator.pushNamed
-    final args =
-        ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
+    final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
 
     final ingredientes = args['ingredientes'] as List<String>;
     final tipoComida = args['tipoComida'] as String;
     final porciones = args['porciones'] as int;
 
     try {
-      // 1️⃣ Llama a Gemini para generar las recetas
       final List<Receta> recetas = await GeminiService.instance.generarRecetas(
         ingredientes: ingredientes,
         tipoComida: tipoComida,
         porciones: porciones,
       );
 
-      // 2️⃣ Navega a la lista de recetas pasando la lista generada
-      // (el guardado en sqflite ocurre solo cuando el usuario abre el detalle)
+      // CORRECCIÓN AQUÍ: Navegación directa pasando las recetas
       if (mounted) {
-        Navigator.pushReplacementNamed(
+        Navigator.pushReplacement(
           context,
-          '/lista_recetas',
-          arguments: recetas,
+          MaterialPageRoute(
+            builder: (context) => ListaRecetasScreen(recetas: recetas),
+          ),
         );
       }
     } catch (e) {
-      // Si algo falla (sin internet, error de Gemini, etc.)
-      // muestra un diálogo y regresa al home
       if (mounted) {
         showDialog(
           context: context,
@@ -61,8 +57,8 @@ class _LoadingScreenState extends State<LoadingScreen> {
             actions: [
               TextButton(
                 onPressed: () {
-                  Navigator.pop(context); // cierra el diálogo
-                  Navigator.pop(context); // regresa al home
+                  Navigator.pop(context);
+                  Navigator.pop(context);
                 },
                 child: const Text('Volver'),
               ),
@@ -81,7 +77,6 @@ class _LoadingScreenState extends State<LoadingScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Indicador de carga
             const CircularProgressIndicator(
               color: _naranja,
               strokeWidth: 3,
@@ -99,7 +94,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
             Text(
               'Esto puede tardar unos segundos',
               style: TextStyle(
-                color: Colors.white..withValues(alpha: 0.5),
+                color: Colors.white.withAlpha(128), // Ajustado para evitar error de versión
                 fontSize: 13,
               ),
             ),
